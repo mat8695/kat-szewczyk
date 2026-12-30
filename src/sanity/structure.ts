@@ -19,8 +19,13 @@ export const structure: StructureResolver = (S) =>
         .child(
           S.document().schemaType('preBriefSettings').documentId('preBriefSettings')
         ),
+      // Singleton: one fixed document, not a creatable list.
+      S.listItem()
+        .title('About me')
+        .id('aboutMe')
+        .child(S.document().schemaType('aboutMe').documentId('aboutMe')),
       S.divider(),
       ...S.documentTypeListItems().filter(
-        (item) => !['webSettings', 'preBriefSettings'].includes(item.getId() ?? '')
+        (item) => !['webSettings', 'preBriefSettings', 'aboutMe'].includes(item.getId() ?? '')
       ),
     ])

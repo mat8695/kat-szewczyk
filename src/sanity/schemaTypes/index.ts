@@ -1,4 +1,5 @@
 import { type SchemaTypeDefinition } from 'sanity'
+import { aboutMeType } from './aboutMe'
 import { leadType } from './lead'
 import { pageSeoType } from './pageSeo'
 import { preBriefType } from './preBrief'
@@ -18,6 +19,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     serviceItemType,
     testimonialType,
     leadType,
+    aboutMeType,
     preBriefType,
     preBriefAnswerType,
     preBriefQuestionType,

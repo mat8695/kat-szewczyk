@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useState, type ReactNode } from "react";
-import AboutOverlay from "@/components/AboutOverlay/AboutOverlay";
+import AboutOverlay, { type AboutMe } from "@/components/AboutOverlay/AboutOverlay";
 import LanguageSwitch, { type Language } from "@/components/LanguageSwitch/LanguageSwitch";
 import PlusIcon from "@/components/PlusIcon/PlusIcon";
 import type { SanityServiceCategory } from "@/components/Services/types";
@@ -10,6 +10,7 @@ import { EXHIBITIONS } from "./exhibitions";
 import styles from "./ServicesSection2.module.css";
 
 interface ServicesSection2ClientProps {
+  about: AboutMe | null;
   categories: SanityServiceCategory[];
 }
 
@@ -50,7 +51,7 @@ function categoryLabel(category: SanityServiceCategory, index: number) {
   return index === 0 ? "service" : category.title.toLowerCase();
 }
 
-export default function ServicesSection2Client({ categories }: ServicesSection2ClientProps) {
+export default function ServicesSection2Client({ about, categories }: ServicesSection2ClientProps) {
   // One language for the whole section.
   const [language, setLanguage] = useState<Language>("en");
   const [openRow, setOpenRow] = useState<string | null>(null);
@@ -111,7 +112,7 @@ export default function ServicesSection2Client({ categories }: ServicesSection2C
         </Row>
       </div>
 
-      <AboutOverlay isOpen={showAbout} onClose={closeAbout} />
+      <AboutOverlay about={about} isOpen={showAbout} onClose={closeAbout} />
     </section>
   );
 }

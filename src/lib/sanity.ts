@@ -3,6 +3,7 @@ import { client } from "@/sanity/lib/client";
 import type { SanityProject } from "@/components/Works/types";
 import type { SanityServiceItem, SanityServiceCategory } from "@/components/Services/types";
 import type { SanityTestimonial } from "@/components/Testimonials/types";
+import type { AboutMe } from "@/components/AboutOverlay/AboutOverlay";
 import type { SanityPreBriefQuestion } from "@/components/Brief/types";
 
 const fetchOptions =
@@ -148,6 +149,16 @@ export async function getTestimonials(): Promise<SanityTestimonial[]> {
     return items ?? [];
   } catch {
     return [];
+  }
+}
+
+const ABOUT_ME_QUERY = `*[_type == "aboutMe" && _id == "aboutMe"][0]{ text, textMobile }`;
+
+export async function getAboutMe(): Promise<AboutMe | null> {
+  try {
+    return await client.fetch<AboutMe | null>(ABOUT_ME_QUERY, {}, fetchOptions);
+  } catch {
+    return null;
   }
 }
 
