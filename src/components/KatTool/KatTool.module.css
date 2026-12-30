@@ -1,0 +1,277 @@
+/* Two colors only: the whole tool, panel included, swaps them on invert. */
+.page {
+  --bg: #1e1e1e;
+  --fg: #f7a9c5;
+  --selection-bg: var(--fg);
+  --selection-color: var(--bg);
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Booton', Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.page[data-inverted='true'] {
+  --bg: #ffcce0;
+  --fg: #1e1e1e;
+}
+
+/* ── Panel ───────────────────────────────────────────── */
+
+.panel {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 40px;
+  width: 300px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--fg);
+  scrollbar-width: none;
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.header h1 {
+  font: inherit;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  border: none;
+}
+
+.group legend {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 16px;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+/* ── Sliders ─────────────────────────────────────────── */
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 2px;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 1px;
+  background-color: var(--fg);
+}
+
+.slider input::-moz-range-track {
+  height: 1px;
+  background-color: var(--fg);
+}
+
+/* A pixel, in the proportions of the artwork's own cells. */
+.slider input::-webkit-slider-thumb {
+  width: 10px;
+  height: 17px;
+  margin-top: -8px;
+  background-color: var(--fg);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.slider input::-moz-range-thumb {
+  width: 10px;
+  height: 17px;
+  border: none;
+  border-radius: 0;
+  background-color: var(--fg);
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.shapes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.buttons button {
+  flex: 1 1 0;
+  padding: 6px 8px;
+  border: 1px solid var(--fg);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.buttons button[aria-pressed='true'],
+.buttons button:active {
+  background-color: var(--fg);
+  color: var(--bg);
+}
+
+@media (hover: hover) {
+  .buttons button:hover:not(:disabled) {
+    background-color: var(--fg);
+    color: var(--bg);
+  }
+}
+
+.buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.check input {
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--fg);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.check input:checked::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background-color: var(--fg);
+}
+
+.status {
+  min-height: 17px;
+}
+
+.page :focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+/* ── Stage ───────────────────────────────────────────── */
+
+.stage {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ── Invert switch ───────────────────────────────────── */
+
+.switch {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border: 1px solid var(--fg);
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--fg);
+  transition: transform 0.25s ease;
+}
+
+.switch[aria-checked='true'] .track::before {
+  transform: translateX(22px);
+}
+
+/* ── Mobile: artwork on top, panel below ─────────────── */
+
+@media (max-width: 810px) {
+  .page {
+    flex-direction: column-reverse;
+  }
+
+  .panel {
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    border-top: 1px solid var(--fg);
+    border-right: none;
+  }
+
+  .stage {
+    position: relative;
+    flex: 0 0 45dvh;
+  }
+
+  .switch {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
+}

@@ -30,7 +30,7 @@
   font-family: 'Booton', Arial, Helvetica, sans-serif;
 }
 
-/* Same size and strength as in the hero. */
+/* Same size as in the hero, in the solid page black. */
 .heart {
   position: absolute;
   top: 51%;
@@ -39,7 +39,6 @@
   /* GridAnimation overrides this with the file's own ratio. */
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  opacity: 0.45;
   pointer-events: none;
 }
 

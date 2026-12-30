@@ -101,13 +101,14 @@ export function BackgroundGrid() {
     (_, i) => i * cellSize
   );
 
-  const horizontalLines =
-    cellSize > 0
-      ? Array.from(
-          { length: Math.ceil(size.height / cellSize) + 1 },
-          (_, i) => i * cellSize
-        )
-      : [];
+  // The section's height rarely ends on a whole cell, so the bottom edge gets
+  // a line of its own — half a pixel in, or the SVG would clip its stroke.
+  const horizontalLines: number[] = [];
+  if (cellSize > 0) {
+    const bottom = size.height - 0.5;
+    for (let y = 0; y < bottom - 1; y += cellSize) horizontalLines.push(y);
+    horizontalLines.push(bottom);
+  }
 
   return (
     <svg

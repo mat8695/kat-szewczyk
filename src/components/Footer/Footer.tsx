@@ -113,6 +113,7 @@ export default function Footer() {
         <GridAnimation
           src="/animations/kat%20anim.json"
           color="#1e1e1e"
+          gain={1.4}
           wrapperRef={heartRef}
           className={styles.heart}
         />

@@ -1,6 +1,6 @@
 /* Figma "Pre brief" (807:1510): pink page, p-80, column gap-80.
-   Header 48px serif + 16px sub, heart top-right. Form max-width 800px,
-   gap-48; name/email share a 600px-wide two-up row; every control is a
+   Header and form share one 850px column centered on the page.
+   Header 48px serif + 16px sub, heart top-right. Form gap-48; name/email share a 600px-wide two-up row; every control is a
    bottom-ruled line input. */
 
 .page {
@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: 80px;
-  align-items: flex-start;
+  align-items: center;
   width: 100%;
   min-height: 100vh;
   padding: 80px;
@@ -23,6 +23,7 @@
   justify-content: space-between;
   gap: 24px;
   width: 100%;
+  max-width: 850px;
 }
 
 .headerText {
@@ -66,7 +67,7 @@
   gap: 48px;
   align-items: flex-start;
   width: 100%;
-  max-width: 800px;
+  max-width: 850px;
 }
 
 .contactRow {

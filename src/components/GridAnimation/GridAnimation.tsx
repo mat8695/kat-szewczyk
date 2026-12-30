@@ -31,12 +31,50 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(int >> 16) & 255, (int >> 8) & 255, int & 255];
 }
 
+/** Averages frames down to a coarser grid with fewer, larger cells. */
+function coarsen(
+  source: Uint8Array,
+  from: { cols: number; rows: number },
+  to: { cols: number; rows: number },
+  frameCount: number
+) {
+  const result = new Uint8Array(to.cols * to.rows * frameCount);
+  const spanX = from.cols / to.cols;
+  const spanY = from.rows / to.rows;
+  let out = 0;
+  for (let frame = 0; frame < frameCount; frame++) {
+    const base = frame * from.cols * from.rows;
+    for (let row = 0; row < to.rows; row++) {
+      for (let col = 0; col < to.cols; col++) {
+        let sum = 0;
+        let area = 0;
+        // Source cells on the border count by how much of them is covered.
+        for (let y = Math.floor(row * spanY); y < Math.min(from.rows, (row + 1) * spanY); y++) {
+          const h = Math.min(y + 1, (row + 1) * spanY) - Math.max(y, row * spanY);
+          for (let x = Math.floor(col * spanX); x < Math.min(from.cols, (col + 1) * spanX); x++) {
+            const w = Math.min(x + 1, (col + 1) * spanX) - Math.max(x, col * spanX);
+            sum += source[base + y * from.cols + x] * w * h;
+            area += w * h;
+          }
+        }
+        result[out++] = area ? sum / area : 0;
+      }
+    }
+  }
+  return result;
+}
+
 export interface GridAnimationProps {
   /** URL of the animation's JSON manifest. */
   src: string;
   /** Fill color for lit cells. Defaults to the brand pink used everywhere
    *  this animation currently appears. */
   color?: string;
+  /** Multiplies every cell's brightness. The files top out around 80%, so
+   *  1.4 makes the lit cells fully opaque and shows the exact color. */
+  gain?: number;
+  /** Redraws the animation on a coarser grid this many cells wide. */
+  columns?: number;
   /** The wrapper div's own aspect-ratio is set from the JSON's "aspect"
    *  field once loaded — give it a ref if a consumer needs to animate the
    *  wrapper directly (as Hero.tsx does for its scroll-scrubbed heart). */
@@ -47,6 +85,8 @@ export interface GridAnimationProps {
 export default function GridAnimation({
   src,
   color = "#f7a9c5",
+  gain = 1,
+  columns,
   wrapperRef,
   className,
 }: GridAnimationProps) {
@@ -73,13 +113,19 @@ export default function GridAnimation({
       for (let i = 0; i < binary.length; i++) {
         compressed[i] = binary.charCodeAt(i);
       }
-      const pixels = inflate(compressed);
+      let pixels = inflate(compressed);
 
       const wrapper = wrapperRef.current;
       const canvas = canvasRef.current;
       if (!wrapper || !canvas || cancelled) return;
 
-      const { cols, rows, frameCount, fps, aspect } = data;
+      const { frameCount, fps, aspect } = data;
+      let { cols, rows } = data;
+      if (columns && columns < cols) {
+        const coarse = { cols: columns, rows: Math.round((rows * columns) / cols) };
+        pixels = coarsen(pixels, { cols, rows }, coarse, frameCount);
+        ({ cols, rows } = coarse);
+      }
       if (aspect) wrapper.style.aspectRatio = String(aspect);
       canvas.width = cols * CELL_SIZE;
       canvas.height = rows * CELL_SIZE;
@@ -101,7 +147,7 @@ export default function GridAnimation({
           for (let col = 0; col < cols; col++) {
             const value = pixels[base + row * cols + col];
             if (!value) continue;
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${value / 255})`;
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, (value / 255) * gain)})`;
             ctx.fillRect(
               col * CELL_SIZE + CELL_PADDING,
               row * CELL_SIZE + CELL_PADDING,
@@ -129,7 +175,7 @@ export default function GridAnimation({
       observer.disconnect();
       cancelAnimationFrame(rafId);
     };
-  }, [src, color, wrapperRef]);
+  }, [src, color, gain, columns, wrapperRef]);
 
   return (
     <div className={className} ref={wrapperRef} aria-hidden="true">

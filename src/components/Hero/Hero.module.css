@@ -69,28 +69,25 @@
   opacity: 0.45;
 }
 
-/* ── Responsive ──────────────────────────────────────── */
+/* ── Mobile ──────────────────────────────────────────── */
 
 @media (max-width: 810px) {
   .hero {
-    /* No longer a fixed/tall scroll-distance box — navSpacer, heartStage
-       and heroContent just stack in normal flow, so height follows
-       content. min-height keeps the heart stage's initial "prominently
-       visible" framing even when heroContent is short. */
-    height: 100vh;
-    justify-content: flex-start;
+    height: 100svh;
     padding: 24px;
   }
 
-  .heartAnimation {
-    width: min(80vw, 500px);
+  .navSpacer {
+    height: 54px;
   }
 
-  .navSpacer {
-    height: 62px;
+  /* Lets the heart sit between the headline and the button. */
+  .content {
+    display: contents;
   }
 
   .tagline {
+    width: 100%;
     margin: 0;
     font-size: 36px;
     text-align: left;
@@ -101,43 +98,26 @@
   .tagline br {
     display: none;
   }
-}
 
-/* ── Mobile: heart-only sticky stage ───────────────────
-   Rendered only by Hero.tsx's isMobile branch, so these aren't scoped
-   inside the media query above — they simply don't exist in the DOM on
-   desktop. Only the heart is inside a sticky/scroll-linked box; the
-   headline and buttons (.heroContent) are normal in-flow siblings, so
-   nothing here clips or scrubs a transform on them (that combination is
-   what caused Safari to lose the headline's paint after scrolling
-   stopped). */
+  .action {
+    order: 2;
+    padding: 0;
+  }
 
-.heartStage {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 65dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+  /* Fills whatever is left between them. */
+  .heart {
+    position: relative;
+    inset: auto;
+    order: 1;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+  }
 
-.heroContent {
-  position: relative;
-  /* Sits above .heartStage while it's still pinned and heroContent is
-     scrolling up past/through it. */
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 48px;
-  width: 100%;
-  padding-top: 24px;
-}
-
-.mobileActions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  .heartAnimation {
+    /* A little below the middle of its space, closer to the button. */
+    top: calc(50% + 20px);
+    width: min(80vw, 500px, 55svh);
+    opacity: 0.8;
+  }
 }
