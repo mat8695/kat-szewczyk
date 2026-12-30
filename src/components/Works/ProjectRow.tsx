@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Arrow, { type ArrowHandle } from "@/components/Arrow";
 import { TransitionLink } from "@/components/Transition/TransitionLink";
@@ -13,7 +13,6 @@ const HOVER_TEXT_COLOR = "#1e1e1e";
 interface ProjectRowProps {
   project: SanityProject;
   onHoverStart: (project: SanityProject) => void;
-  onHoverMove: (clientX: number, clientY: number) => void;
   onHoverEnd: () => void;
 }
 
@@ -24,7 +23,7 @@ interface ProjectRowProps {
 // just applied to a full row's text nodes instead of one button label.
 // Arrow.tsx's own existing hover timeline is triggered in parallel via
 // its imperative handle rather than reimplemented.
-export function ProjectRow({ project, onHoverStart, onHoverMove, onHoverEnd }: ProjectRowProps) {
+export function ProjectRow({ project, onHoverStart, onHoverEnd }: ProjectRowProps) {
   const fillRef = useRef<HTMLSpanElement>(null);
   const borderRef = useRef<HTMLSpanElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
@@ -74,32 +73,27 @@ export function ProjectRow({ project, onHoverStart, onHoverMove, onHoverEnd }: P
     onHoverEnd();
   };
 
-  const handleMouseMove = (e: MouseEvent<HTMLAnchorElement>) => {
-    onHoverMove(e.clientX, e.clientY);
-  };
-
   return (
     <TransitionLink
       href={`/works/${project.slug}`}
       className={styles.row}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      onMouseMove={handleMouseMove}
     >
       <span className={styles.fill} ref={fillRef} aria-hidden="true" />
       <span className={styles.borderLine} ref={borderRef} aria-hidden="true" />
       <div className={styles.content}>
-        <p className={styles.title} ref={titleRef}>
+        <p className={styles.title} ref={titleRef} data-row-text>
           {project.title}
         </p>
         <div className={styles.right}>
           {project.hoverDescription && (
-            <p className={styles.description} ref={descRef}>
+            <p className={styles.description} ref={descRef} data-row-text>
               {project.hoverDescription}
             </p>
           )}
           {project.year && (
-            <p className={styles.year} ref={yearRef}>
+            <p className={styles.year} ref={yearRef} data-row-meta>
               {project.year}
             </p>
           )}
@@ -111,28 +105,6 @@ export function ProjectRow({ project, onHoverStart, onHoverMove, onHoverEnd }: P
             ariaLabel={`View ${project.title}`}
           />
         </div>
-      </div>
-    </TransitionLink>
-  );
-}
-
-interface MobileProjectRowProps {
-  project: SanityProject;
-}
-
-// Mobile: same data, no hover fill/image — navigation only, per spec.
-export function MobileProjectRow({ project }: MobileProjectRowProps) {
-  return (
-    <TransitionLink href={`/works/${project.slug}`} className={styles.mobileRow}>
-      <div className={styles.mobileTopRow}>
-        <p className={styles.mobileTitle}>{project.title}</p>
-        {project.year && <p className={styles.mobileYear}>{project.year}</p>}
-      </div>
-      <div className={styles.mobileBottomRow}>
-        {project.hoverDescription && (
-          <p className={styles.mobileDescription}>{project.hoverDescription}</p>
-        )}
-        <Arrow size={46} interactive={false} className={styles.arrow} ariaLabel={`View ${project.title}`} />
       </div>
     </TransitionLink>
   );

@@ -1,0 +1,43 @@
+/* Text sizes and caption padding can be overridden per use. */
+.card {
+  --title-size: 24px;
+  --meta-size: 16px;
+  --caption-padding: 10px 14px 12px;
+  display: block;
+  background-color: #fff;
+  color: #1e1e1e;
+}
+
+.imageBox {
+  aspect-ratio: 242 / 293;
+  background-color: #2d2d2d;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.caption {
+  padding: var(--caption-padding);
+  font-weight: 500;
+  line-height: normal;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--title-size);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--meta-size);
+}

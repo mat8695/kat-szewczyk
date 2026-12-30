@@ -1,8 +1,3 @@
-/* Figma desktop: section p-80, card p-48, title 60px, quote 30px.
-   Figma tablet/mobile: section p-16, card p-16, title 30px, quote 24px.
-   Everything else (structure, 2px rule, 124px bottom block, 58px arrows)
-   is identical across both frames. */
-
 .section {
   width: 100%;
   min-height: 100vh;
@@ -16,37 +11,31 @@
 }
 
 .card {
-  display: flex;
+  --selection-bg: #1e1e1e;
+  --selection-color: #ffcce0;
+  display: grid;
   flex: 1 0 0;
-  flex-direction: column;
-  gap: 10px;
+  grid-template:
+    'header header' auto
+    'quote author' minmax(0, 1fr)
+    'divider divider' auto
+    'prev next' auto / minmax(0, 1fr) auto;
+  column-gap: 48px;
   width: 100%;
   max-width: 1920px;
-  padding: 48px;
+  padding: 48px 48px 36px;
   box-sizing: border-box;
   background-color: #ffcce0;
+  color: #1e1e1e;
   overflow: hidden;
 }
 
-/* flex: 1 + space-between is what holds the title at the top of the card
-   and drops the quote down to sit just above the rule, matching the large
-   gap in the reference rather than letting them bunch together. */
-.upper {
-  display: flex;
-  flex: 1 0 0;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 0;
-  padding-bottom: 24px;
-  width: 100%;
-}
-
 .headerRow {
+  grid-area: header;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  width: 100%;
 }
 
 .title {
@@ -55,17 +44,25 @@
   font-size: 60px;
   font-weight: 500;
   line-height: normal;
-  color: #1e1e1e;
   white-space: nowrap;
 }
 
 /* Dark on the pink card — inverts LanguageSwitch's default light-on-dark
-   palette. Active vs inactive is carried by the underline alone, as in the
-   reference, so both share one color. */
+   palette. Active vs inactive is carried by the underline alone. */
 .languageSwitch {
   --language-color: #1e1e1e;
   --language-inactive-color: #1e1e1e;
   flex-shrink: 0;
+}
+
+/* The quote rests on the rule; if it outgrows the card it scrolls. */
+.quoteCell {
+  grid-area: quote;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 24px 0 32px;
 }
 
 .quote {
@@ -79,69 +76,45 @@
   font-size: 24px;
   font-weight: 500;
   line-height: normal;
-  color: #1e1e1e;
   word-break: break-word;
   text-wrap: balance;
 }
 
+.author {
+  grid-area: author;
+  align-self: end;
+  max-width: 260px;
+  margin: 0;
+  padding-bottom: 32px;
+  font-family: 'Booton', Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: normal;
+  text-align: right;
+}
+
 .divider {
-  flex-shrink: 0;
-  width: 100%;
+  grid-area: divider;
   height: 2px;
+  margin-bottom: 36px;
   background-color: #1e1e1e;
 }
 
-.lower {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-shrink: 0;
-  height: 124px;
-  padding-top: 12px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.lowerTop {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
-}
-
-.lowerBottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  width: 100%;
-}
-
-.author {
-  margin: 0;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 24px;
-  font-weight: 500;
-  line-height: normal;
-  color: #1e1e1e;
-  word-break: break-word;
-}
-
-/* Arrow.tsx's glyph points down at rest; the reference has prev pointing
-   left and next pointing right. Its default dark-on-light palette already
-   matches the pink card, so no color overrides are needed. */
+/* Arrow.tsx's glyph points down at rest. */
 .arrowPrev {
+  grid-area: prev;
   transform: rotate(90deg);
 }
 
 .arrowNext {
+  grid-area: next;
+  justify-self: end;
   transform: rotate(-90deg);
 }
 
-/* ── Tablet & mobile (Figma "Testimonials tablet") ──────────────────── */
+/* ── Tablet ─────────────────────────────────────────────────────────── */
 
 @media (max-width: 1200px) {
-  /* The Figma tablet frame is 860x620, so the section stops at 620px tall
-     here instead of filling the viewport like the desktop frame does. */
   .section {
     min-height: 0;
     height: 620px;
@@ -159,18 +132,34 @@
   .quote {
     max-width: 756px;
   }
-
-  .quote p {
-    font-size: 24px;
-  }
 }
 
-/* Phone widths: the 620px cap is shared with tablet, but a narrow column
-   makes the longest Polish quote wrap far enough to run into the rule at
-   18px — 16px keeps every testimonial clear of it in both languages. */
+/* ── Mobile ─────────────────────────────────────────────────────────── */
+
 @media (max-width: 810px) {
-  .quote {
-    max-width: none;
+  .section {
+    height: auto;
+    padding: 108px 24px 84px;
+  }
+
+  /* The author moves below the rule, on a line of its own. */
+  .card {
+    flex: 0 0 auto;
+    grid-template:
+      'header header' auto
+      'quote quote' minmax(0, 1fr)
+      'divider divider' auto
+      'author author' 82px
+      'prev next' auto / minmax(0, 1fr) auto;
+    height: 494px;
+  }
+
+  .quoteCell {
+    padding: 0 0 34px;
+  }
+
+  .quoteArea {
+    max-height: 206px;
   }
 
   .quote p {
@@ -178,6 +167,21 @@
   }
 
   .author {
-    font-size: 18px;
+    align-self: start;
+    max-width: none;
+    padding: 0;
+    text-align: left;
+  }
+
+  .divider {
+    height: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* Arrow sets its size inline. */
+  .arrowPrev,
+  .arrowNext {
+    width: 42px !important;
+    height: 42px !important;
   }
 }

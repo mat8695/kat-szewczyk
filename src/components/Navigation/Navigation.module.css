@@ -12,10 +12,11 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 24px 80px;
+  /* The extra space below the text is room for the background to fade out.
+     It lets clicks through to the page. */
+  padding: 24px 80px 48px;
   box-sizing: border-box;
-  overflow: hidden;
-  background-color: #1e1e1e;
+  pointer-events: none;
   font-family: 'Booton', Arial, Helvetica, sans-serif;
   font-size: 16px;
   font-weight: 500;
@@ -24,9 +25,44 @@
   text-align: center;
 }
 
+.nav a {
+  pointer-events: auto;
+}
+
+/* Solid page color behind the text, then a short eased fade. The mask fades
+   the blur together with the color. */
+.nav::before {
+  --fade: linear-gradient(
+    to bottom,
+    #000 48%,
+    rgb(0 0 0 / 0.92) 56%,
+    rgb(0 0 0 / 0.74) 64%,
+    rgb(0 0 0 / 0.5) 73%,
+    rgb(0 0 0 / 0.26) 82%,
+    rgb(0 0 0 / 0.08) 92%,
+    transparent 100%
+  );
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #1e1e1e;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  transition: bottom 0.3s ease;
+}
+
+/* At the top of the page the fade stays short, so it doesn't dim headings
+   that sit right below the bar. */
+.nav[data-top='true']::before {
+  bottom: 20px;
+}
+
 @media (max-width: 810px) {
   .nav {
-    padding: 24px;
+    padding: 24px 24px 44px;
     font-size: 14px;
   }
 }

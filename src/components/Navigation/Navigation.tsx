@@ -46,8 +46,15 @@ export default function Navigation() {
       gsap.to(nav, { y: "-100%", duration: 0.4, ease: SHARP_EASE });
     };
 
+    // Read by the background fade in the CSS.
+    const markTop = () => {
+      nav.dataset.top = String(window.scrollY < SCROLL_THRESHOLD);
+    };
+    markTop();
+
     const update = () => {
       const currentScrollY = window.scrollY;
+      markTop();
 
       if (currentScrollY <= 0) {
         show();
@@ -80,7 +87,7 @@ export default function Navigation() {
   }, []);
 
   return (
-    <nav className={styles.nav} ref={navRef} aria-label="katszewczyk">
+    <nav className={styles.nav} ref={navRef} data-top="true" aria-label="katszewczyk">
       <TransitionLink href="/">kat.szewczyk</TransitionLink>
       {!isMobile && (
         <a href="mailto:halo@katszewczyk.com">halo@katszewczyk.com</a>

@@ -205,7 +205,7 @@ export default function BriefForm({ questions }: BriefFormProps) {
 
       {status !== "idle" && status !== "submitting" && (
         <p className={styles.status} role="status">
-          {status === "success" ? "Thanks — your answers are on their way." : error}
+          {status === "success" ? "Thank you! Your answers are on their way." : error}
         </p>
       )}
     </form>

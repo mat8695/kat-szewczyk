@@ -18,24 +18,26 @@
 }
 
 .rows {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
 }
 
-/* Cursor-following cover-image preview — purely decorative, sized from
-   the real image's own aspect ratio (no crop), capped so it never
-   dominates the viewport. Positioned/animated entirely via GSAP
-   (WorksList.tsx); the CSS opacity:0 here is just the pre-hydration
-   fallback so it can't flash visible before that JS runs. */
+/* Cover preview of the hovered project. Its top lines up with the
+   heading and, in lists taller than the screen, stays in view while scrolling.
+   WorksList.tsx sets its margin and width. */
 .imageLayer {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: min(420px, 32vw);
-  opacity: 0;
-  pointer-events: none;
+  inset: -77px 0 0;
   z-index: 5;
+  pointer-events: none;
+}
+
+.preview {
+  position: sticky;
+  top: 96px;
+  opacity: 0;
   will-change: transform, opacity;
 }
 
@@ -51,17 +53,30 @@
   .list {
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    padding: 80px 24px 24px;
+    gap: 44px;
+    padding: 80px 24px 64px;
   }
 
-  .heading {
+  /* BackgroundGrid, fainter here than on the homepage (0.5). */
+  .list > svg {
+    opacity: 0.3;
+  }
+
+  /* Above BackgroundGrid. */
+  .heading,
+  .mobileCard {
+    position: relative;
+    z-index: 1;
     margin: 0;
   }
 
-  .mobileRows {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+  .mobileCard {
+    --title-size: 16px;
+    --meta-size: 11px;
+    --caption-padding: 12px 18px 14px;
+  }
+
+  .mobileCard p {
+    margin-bottom: 8px;
   }
 }

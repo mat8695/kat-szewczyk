@@ -20,6 +20,7 @@ const PROJECTS_QUERY = `
     },
     coverImage2,
     hoverDescription,
+    category,
     year
   }
 `;
@@ -34,6 +35,7 @@ const PROJECT_BY_SLUG_QUERY = `
     },
     hoverDescription,
     year,
+    keywords,
     descriptionEN,
     descriptionPL,
     gallery[]{

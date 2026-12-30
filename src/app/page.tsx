@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import HomeClient from "@/components/HomeClient/HomeClient";
+import Hero from "@/components/Hero/Hero";
 import Works from "@/components/Works/Works";
 import Testimonials2 from "@/components/Testimonials2/Testimonials2";
 import ServicesSection2 from "@/components/ServicesSection2/ServicesSection2";
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Home() {
   return (
     <div>
-      <HomeClient />
+      <Hero />
       <Works />
       {/* Testimonials (the two-column PL/EN card) is hidden for now —
           Testimonials2 replaces it on the homepage. The component and its

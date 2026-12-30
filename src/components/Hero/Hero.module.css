@@ -1,37 +1,60 @@
 .hero {
+  position: relative;
   width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
   padding: 40px 80px;
   box-sizing: border-box;
   background-color: #1e1e1e;
 }
 
-/* ── Nav spacer ──────────────────────────────────────── */
-
-/* The real nav bar is now <Navigation>, position: fixed and rendered
-   outside .hero's flex flow — so it no longer occupies space here the
-   way the old in-flow .topBar did. This reserves the same footprint
-   (Navigation's own padding: 24px + font-size line-height) so the
-   tagline/heart below keep their original position instead of sliding
-   up into the gap. */
+/* Navigation is position: fixed, so this reserves its footprint in the
+   hero's flex flow. */
 .navSpacer {
   flex-shrink: 0;
   width: 100%;
   height: 64px;
 }
 
-/* ── Tagline ─────────────────────────────────────────── */
+/* ── Content ─────────────────────────────────────────── */
 
-.taglineWrap {
+/* Headline centred in the free space, button at the bottom. */
+.content {
   position: relative;
   display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   width: 100%;
+  min-height: 0;
+}
+
+.tagline {
+  max-width: 1400px;
+  margin: auto 0;
+  font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
+  font-size: clamp(32px, 6vw, 78px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #f7a9c5;
+  text-align: center;
+}
+
+.action {
+  flex-shrink: 0;
+  padding: 17px 0;
+}
+
+/* ── Heart ───────────────────────────────────────────── */
+
+/* Same box as .content (hero padding + spacer, less the button row), so
+   the heart is centred behind the headline. */
+.heart {
+  position: absolute;
+  inset: 104px 80px 125px;
+  pointer-events: none;
 }
 
 .heartAnimation {
@@ -41,45 +64,9 @@
   transform: translate(-50%, -50%);
   width: min(55vw, 55vh, 650px);
   /* Fallback before the JSON loads; GridAnimation overrides this inline
-     with the source file's own "aspect" value, so swapping in a
-     differently shaped animation.json needs no CSS changes. */
+     with the source file's own "aspect" value. */
   aspect-ratio: 1;
   opacity: 0.45;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.tagline {
-  position: relative;
-  z-index: 1;
-  max-width: 1400px;
-  font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
-  font-size: clamp(32px, 6vw, 78px);
-  font-weight: 400;
-  line-height: 1.15;
-  color: #f7a9c5;
-  text-align: center;
-}
-
-/* ── Bottom bar ──────────────────────────────────────── */
-
-.bottomBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 17px 0;
-  overflow: hidden;
-}
-
-.bottomBarLeft {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.bottomBarRight {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* ── Responsive ──────────────────────────────────────── */
@@ -104,6 +91,7 @@
   }
 
   .tagline {
+    margin: 0;
     font-size: 36px;
     text-align: left;
     text-wrap: balance;

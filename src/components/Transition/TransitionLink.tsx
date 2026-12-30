@@ -7,18 +7,18 @@ interface TransitionLinkProps {
   href: string;
   children: ReactNode;
   className?: string;
+  ariaLabel?: string;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
-  onMouseMove?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 
 export function TransitionLink({
   href,
   children,
   className,
+  ariaLabel,
   onMouseEnter,
   onMouseLeave,
-  onMouseMove,
 }: TransitionLinkProps) {
   const { navigate } = usePageTransition();
 
@@ -37,8 +37,8 @@ export function TransitionLink({
       onClick={handleClick}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      onMouseMove={onMouseMove}
       className={className}
+      aria-label={ariaLabel}
     >
       {children}
     </a>

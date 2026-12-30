@@ -34,8 +34,8 @@ export const preBriefQuestionType = defineType({
           { title: "Long text", value: "longText" },
           { title: "Email", value: "email" },
           { title: "Phone", value: "phone" },
-          { title: "Single select", value: "singleSelect" },
-          { title: "Multiple select", value: "multiSelect" },
+          { title: "Radio buttons (one answer)", value: "singleSelect" },
+          { title: "Checkboxes (multiple answers)", value: "multiSelect" },
         ],
       },
       initialValue: "shortText",
@@ -55,11 +55,17 @@ export const preBriefQuestionType = defineType({
     defineField({
       name: "options",
       title: "Options",
-      description: "Used only when the field type is Single select or Multiple select.",
+      description: "The answers to choose from. Add at least two.",
       type: "array",
       of: [{ type: "string" }],
       hidden: ({ parent }) =>
         !["singleSelect", "multiSelect"].includes(parent?.fieldType),
+      validation: (Rule) =>
+        Rule.unique().custom((options, { parent }) => {
+          const { fieldType } = (parent ?? {}) as { fieldType?: string };
+          if (fieldType !== "singleSelect" && fieldType !== "multiSelect") return true;
+          return (options?.length ?? 0) >= 2 || "Add at least two options.";
+        }),
     }),
   ],
   preview: {

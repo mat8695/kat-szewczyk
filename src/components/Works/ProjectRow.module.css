@@ -88,62 +88,9 @@
   transform: rotate(-90deg);
 }
 
-/* ── Mobile row ──────────────────────────────────────── */
-
-.mobileRow {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  padding: 16px 8px;
-  box-sizing: border-box;
-  border-bottom: 1px solid #f7a9c5;
-}
-
-.mobileTopRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  white-space: nowrap;
-}
-
-.mobileTitle {
-  margin: 0;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: normal;
-  color: #f7a9c5;
-}
-
-.mobileYear {
-  margin: 0;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: normal;
-  color: #f7a9c5;
-}
-
-.mobileBottomRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-}
-
-.mobileDescription {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: normal;
-  color: #f7a9c5;
-  white-space: pre-line;
-  word-break: break-word;
+/* Narrower title column, so the preview fits beside the description. */
+@media (max-width: 1200px) {
+  .title {
+    flex-basis: 200px;
+  }
 }

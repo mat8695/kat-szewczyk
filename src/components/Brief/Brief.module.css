@@ -4,6 +4,8 @@
    bottom-ruled line input. */
 
 .page {
+  --selection-bg: #1e1e1e;
+  --selection-color: #ffcce0;
   display: flex;
   flex-direction: column;
   gap: 80px;
@@ -158,6 +160,33 @@
 .option input {
   accent-color: #1e1e1e;
   cursor: pointer;
+}
+
+/* Square radio buttons: an outlined box with a solid square when selected. */
+.option input[type='radio'] {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid #1e1e1e;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.option input[type='radio']:checked::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: #1e1e1e;
+}
+
+.option input[type='radio']:focus-visible {
+  outline: 2px solid #1e1e1e;
+  outline-offset: 2px;
 }
 
 /* The page background is the same pink Button's default palette is tuned

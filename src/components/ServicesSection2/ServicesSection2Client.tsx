@@ -1,146 +1,117 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import gsap from "gsap";
-import Arrow, { type ArrowHandle } from "@/components/Arrow";
+import { useCallback, useId, useState, type ReactNode } from "react";
+import AboutOverlay from "@/components/AboutOverlay/AboutOverlay";
 import LanguageSwitch, { type Language } from "@/components/LanguageSwitch/LanguageSwitch";
-import { SHARP_EASE } from "@/lib/easing";
+import PlusIcon from "@/components/PlusIcon/PlusIcon";
 import type { SanityServiceCategory } from "@/components/Services/types";
+import { splitParagraphs } from "@/lib/paragraphs";
+import { EXHIBITIONS } from "./exhibitions";
 import styles from "./ServicesSection2.module.css";
 
 interface ServicesSection2ClientProps {
   categories: SanityServiceCategory[];
 }
 
-interface ServiceColumnProps {
-  category: SanityServiceCategory;
-  language: Language;
-  onLanguageChange: (language: Language) => void;
+interface RowProps {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
 }
 
-function ServiceColumn({ category, language, onLanguageChange }: ServiceColumnProps) {
-  const bodyId = useId();
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const arrowRef = useRef<ArrowHandle>(null);
-  const isFirstRun = useRef(true);
-
-  const [isOpen, setIsOpen] = useState(false);
-
-  const description = language === "en" ? category.descriptionEN : category.descriptionPL;
-
-  // Blank lines typed in the CMS split the text into separate <p> blocks
-  // rather than relying on `white-space: pre-line` to render them inside one
-  // block. Chromium's line balancer only balances until it exhausts a ~6-line
-  // budget per block, so in a single <p> the last paragraph was always left
-  // ragged; as its own block each paragraph gets balanced independently.
-  const paragraphs = (description ?? "")
-    .split(/\r?\n[ \t]*\r?\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  // CSS owns the collapsed resting state (height 0 / opacity 0); GSAP only
-  // animates the transition — same split as WorkHero's read-more panel and
-  // AboutOverlay's slide. Skipped on mount so the closed state doesn't get
-  // re-animated to where CSS already put it. `language` is a dependency
-  // because switching EN/PL changes the text's natural height, and an open
-  // panel is pinned to a fixed px height by the previous tween.
-  useEffect(() => {
-    const el = bodyRef.current;
-    if (!el) return;
-
-    if (isFirstRun.current) {
-      isFirstRun.current = false;
-      return;
-    }
-
-    const tween = isOpen
-      ? gsap.to(el, { height: "auto", opacity: 1, duration: 0.5, ease: SHARP_EASE })
-      : gsap.to(el, { height: 0, opacity: 0, duration: 0.4, ease: SHARP_EASE });
-
-    return () => {
-      tween.kill();
-    };
-  }, [isOpen, language]);
-
-  // Arrow is driven externally (interactive={false}) rather than by its own
-  // hover listeners: the hover target here is the whole SEE MORE button, not
-  // just the circle, and the filled state has to persist while the column is
-  // open instead of reverting the moment the pointer leaves.
-  const handleToggle = () => {
-    const next = !isOpen;
-    setIsOpen(next);
-    if (next) arrowRef.current?.play();
-    else arrowRef.current?.reverse();
-  };
-
-  const handleMouseEnter = () => arrowRef.current?.play();
-  const handleMouseLeave = () => {
-    if (!isOpen) arrowRef.current?.reverse();
-  };
+function Row({ label, open, onToggle, children }: RowProps) {
+  const panelId = useId();
 
   return (
-    <div className={styles.column}>
-      <h2 className={styles.heading}>{category.title}</h2>
-
+    <div className={styles.row}>
       <button
         type="button"
         className={styles.toggle}
-        onClick={handleToggle}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        aria-expanded={isOpen}
-        aria-controls={bodyId}
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={panelId}
       >
-        <span className={styles.toggleLabel}>see more</span>
-        <Arrow ref={arrowRef} size={46} interactive={false} className={styles.arrow} />
+        {label}
+        <PlusIcon open={open} />
       </button>
-
-      {/* EN | PL sits above the description text inside the revealed panel,
-          the same position it holds on the /works/[slug] pages. */}
-      <div id={bodyId} ref={bodyRef} className={styles.body} aria-hidden={!isOpen}>
-        <div className={styles.bodyInner}>
-          <LanguageSwitch
-            language={language}
-            onChange={onLanguageChange}
-            className={styles.languageSwitch}
-          />
-          {paragraphs.length > 0 && (
-            <div className={styles.description}>
-              {paragraphs.map((paragraph, index) => (
-                <p key={index} className={styles.paragraph}>
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          )}
+      <div id={panelId} className={styles.panel} data-open={open} inert={!open}>
+        <div className={styles.panelClip}>
+          <div className={styles.panelInner}>{children}</div>
         </div>
       </div>
     </div>
   );
 }
 
+// The layout uses short labels instead of the full CMS titles.
+function categoryLabel(category: SanityServiceCategory, index: number) {
+  if (/workshop/i.test(category.title)) return "workshops";
+  return index === 0 ? "service" : category.title.toLowerCase();
+}
+
 export default function ServicesSection2Client({ categories }: ServicesSection2ClientProps) {
-  // One language for the whole section — picking PL in one column switches
-  // the other too, rather than letting the two columns disagree.
+  // One language for the whole section.
   const [language, setLanguage] = useState<Language>("en");
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [showAbout, setShowAbout] = useState(false);
+  const closeAbout = useCallback(() => setShowAbout(false), []);
 
-  if (!categories.length) return null;
+  const toggle = (row: string) => setOpenRow((current) => (current === row ? null : row));
 
-  // id="services" is the anchor the Footer's Services link (/#services)
-  // targets — it moved here from the old Services section when this one
-  // replaced it on the homepage.
+  // id="services" is the anchor the Footer and menu link to (/#services).
   return (
     <section id="services" className={styles.section} aria-label="Services">
-      <div className={styles.grid}>
-        {categories.map((category) => (
-          <ServiceColumn
+      <div className={styles.accordion}>
+        <div className={styles.row}>
+          <button type="button" className={styles.toggle} onClick={() => setShowAbout(true)}>
+            about me
+            <PlusIcon />
+          </button>
+        </div>
+
+        {categories.map((category, index) => (
+          <Row
             key={category._id}
-            category={category}
-            language={language}
-            onLanguageChange={setLanguage}
-          />
+            label={categoryLabel(category, index)}
+            open={openRow === category._id}
+            onToggle={() => toggle(category._id)}
+          >
+            <LanguageSwitch language={language} onChange={setLanguage} />
+            <div className={styles.description}>
+              {splitParagraphs(
+                language === "en" ? category.descriptionEN : category.descriptionPL
+              ).map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
+          </Row>
         ))}
+
+        <Row
+          label="selected exhibitions"
+          open={openRow === "exhibitions"}
+          onToggle={() => toggle("exhibitions")}
+        >
+          <ul className={styles.exhibitions}>
+            {EXHIBITIONS.map((exhibition) => (
+              <li key={exhibition.date}>
+                <span>{exhibition.date}</span>
+                <div>
+                  <p>{exhibition.title}</p>
+                  <p className={styles.place}>
+                    {exhibition.kind}
+                    <br />
+                    {exhibition.place}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Row>
       </div>
+
+      <AboutOverlay isOpen={showAbout} onClose={closeAbout} />
     </section>
   );
 }

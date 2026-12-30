@@ -14,7 +14,7 @@ export const structure: StructureResolver = (S) =>
         ),
       // Singleton: one fixed document, not a creatable list.
       S.listItem()
-        .title('Pre-Brief Questions')
+        .title('Brief')
         .id('preBriefSettings')
         .child(
           S.document().schemaType('preBriefSettings').documentId('preBriefSettings')

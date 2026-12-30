@@ -17,6 +17,14 @@
 :root {
   --background: ##000000;
   --foreground: #FFCCE0;
+  /* Text selection. Sections with a pink background swap the two. */
+  --selection-bg: #f7a9c5;
+  --selection-color: #1e1e1e;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-color);
 }
 
 html {

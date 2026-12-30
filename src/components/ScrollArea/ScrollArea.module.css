@@ -1,0 +1,45 @@
+.area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.box {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.box::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: min(90px, 50%);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.area[data-scrollable='true'] .thumb {
+  visibility: visible;
+}
+
+/* Right: inside the box, with the text making room for it. */
+.area[data-side='right'] .thumb {
+  right: 4px;
+}
+
+.area[data-side='right'][data-scrollable='true'] .box {
+  padding-right: 30px;
+}
+
+/* Left: outside the box, so the text keeps its left edge. */
+.area[data-side='left'] .thumb {
+  right: calc(100% + 32px);
+}

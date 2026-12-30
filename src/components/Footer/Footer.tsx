@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Button from "@/components/Button";
-import Arrow from "@/components/Arrow";
+import GridAnimation from "@/components/GridAnimation/GridAnimation";
 import AboutOverlay from "@/components/AboutOverlay/AboutOverlay";
 import { SHARP_EASE } from "@/lib/easing";
 import styles from "./Footer.module.css";
@@ -17,11 +17,21 @@ export default function Footer() {
   const [showAbout, setShowAbout] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const heartRef = useRef<HTMLDivElement>(null);
   const leadFormRef = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const [leadStatus, setLeadStatus] = useState<LeadStatus>("idle");
   const [leadError, setLeadError] = useState("");
+
+  // Grow the message field with its content; max-height in CSS caps it.
+  useEffect(() => {
+    const el = messageRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [message]);
 
   const handleLeadSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -34,7 +44,7 @@ export default function Footer() {
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, phone }),
+        body: JSON.stringify({ email, message }),
       });
 
       if (!res.ok) {
@@ -44,7 +54,7 @@ export default function Footer() {
 
       setLeadStatus("success");
       setEmail("");
-      setPhone("");
+      setMessage("");
     } catch (err) {
       setLeadStatus("error");
       setLeadError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -78,19 +88,35 @@ export default function Footer() {
         },
       });
 
-      // Pause: hold the collapsed, centered card in place for 0.5s.
-      tl.to(card, { duration: 0.2 });
+      // Pause: hold the collapsed, centered card in place briefly.
+      tl.to(card, { duration: 0.17 });
 
       // Expand to fill the section.
-      tl.to(card, { scale: 1, duration: 0.8, ease: SHARP_EASE });
+      tl.to(card, { scale: 1, duration: 0.68, ease: SHARP_EASE });
     });
 
     return () => mm.revert();
   }, []);
 
+  const formStatus = leadStatus !== "idle" && (
+    <p className={styles.formStatus} role="status">
+      {leadStatus === "submitting" && "Sending…"}
+      {leadStatus === "success" && "Thanks — we'll be in touch."}
+      {leadStatus === "error" && leadError}
+    </p>
+  );
+
   return (
     <footer className={styles.footer} ref={sectionRef}>
       <div className={styles.card} ref={cardRef}>
+        {/* The hero's heart with its colors swapped; wide screens only. */}
+        <GridAnimation
+          src="/animations/kat%20anim.json"
+          color="#1e1e1e"
+          wrapperRef={heartRef}
+          className={styles.heart}
+        />
+
         <div className={styles.topRow}>
           <div className={styles.columns}>
             <div className={styles.column}>
@@ -109,7 +135,7 @@ export default function Footer() {
             </div>
 
             <div className={styles.column}>
-              <span className={styles.label}>Socials</span>
+              <span className={styles.label}>Find me:</span>
               <nav className={styles.linkList} aria-label="Socials">
                 <Button variant="footer" className={styles.link}>
                   Instagram
@@ -126,56 +152,55 @@ export default function Footer() {
 
         <div className={styles.footerBottom}>
           <div className={styles.formBlock}>
-            <form className={styles.leadForm} ref={leadFormRef} onSubmit={handleLeadSubmit}>
-              <div className={styles.fieldGroup}>
+            <form className={styles.contactForm} ref={leadFormRef} onSubmit={handleLeadSubmit}>
+              <h2 className={styles.contactHeading}>
+                Don’t be shy,
+                <br />
+                contact me:
+              </h2>
+              <div className={styles.contactFields}>
                 <input
                   type="email"
                   name="email"
-                  placeholder="Email"
+                  placeholder="e-mail"
+                  aria-label="E-mail"
                   required
                   autoComplete="email"
-                  className={styles.input}
+                  className={styles.contactInput}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={leadStatus === "submitting"}
                 />
-                <input
-                  type="tel"
-                  name="phone"
-                  placeholder="Phone"
-                  autoComplete="tel"
-                  className={styles.input}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  disabled={leadStatus === "submitting"}
-                />
+                <div className={styles.messageSlot}>
+                  <textarea
+                    ref={messageRef}
+                    name="message"
+                    rows={1}
+                    placeholder="what's on your mind?"
+                    aria-label="What's on your mind?"
+                    className={`${styles.contactInput} ${styles.message}`}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    disabled={leadStatus === "submitting"}
+                  />
+                </div>
+                <div className={styles.sendRow}>
+                  <div className={styles.sendSlot}>
+                    <Button
+                      className={styles.sendButton}
+                      onClick={() => leadFormRef.current?.requestSubmit()}
+                    >
+                      send
+                    </Button>
+                  </div>
+                  {formStatus}
+                </div>
               </div>
-              <Arrow
-                onClick={() => leadFormRef.current?.requestSubmit()}
-                ariaLabel="Submit contact form"
-                size={54}
-                className={`${styles.submitArrow} ${styles.submitArrowDesktop}`}
-              />
-              <Arrow
-                onClick={() => leadFormRef.current?.requestSubmit()}
-                ariaLabel="Submit contact form"
-                size={58}
-                className={`${styles.submitArrow} ${styles.submitArrowMobile}`}
-              />
             </form>
-            {leadStatus !== "idle" && (
-              <p className={styles.formStatus} role="status">
-                {leadStatus === "submitting" && "Sending…"}
-                {leadStatus === "success" && "Thanks — we'll be in touch."}
-                {leadStatus === "error" && leadError}
-              </p>
-            )}
           </div>
 
-          <p className={`${styles.email} ${styles.emailMobileOnly}`}>halo@katszewczyk.com</p>
-
           <div className={styles.bottomRow}>
-            <span>KAT.SZEWCZYK</span>
+            <span>Kat Szewczyk</span>
             <span>2026</span>
           </div>
         </div>

@@ -11,13 +11,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const { email, phone } = (body ?? {}) as { email?: unknown; phone?: unknown };
+  const { email, phone, message } = (body ?? {}) as {
+    email?: unknown;
+    phone?: unknown;
+    message?: unknown;
+  };
 
   if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
     return NextResponse.json({ error: "A valid email is required." }, { status: 400 });
   }
 
   const trimmedPhone = typeof phone === "string" ? phone.trim() : "";
+  const trimmedMessage = typeof message === "string" ? message.trim() : "";
 
   try {
     await serverClient.create({
@@ -27,6 +32,7 @@ export async function POST(request: Request) {
       _type: "lead",
       email: email.trim(),
       ...(trimmedPhone ? { phone: trimmedPhone } : {}),
+      ...(trimmedMessage ? { message: trimmedMessage } : {}),
     });
   } catch (err) {
     console.error("Failed to create lead:", err);

@@ -25,6 +25,8 @@ export interface SanityProject {
   coverImage?: SanityImageRef;
   coverImage2?: SanityImageRef;
   hoverDescription?: string;
+  category?: string;
+  keywords?: string;
   year?: string;
   descriptionEN?: string;
   descriptionPL?: string;

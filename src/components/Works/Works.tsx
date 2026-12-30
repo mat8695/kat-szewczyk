@@ -1,6 +1,7 @@
 import { getProjects } from "@/lib/sanity";
 import { BackgroundGrid } from "./BackgroundGrid";
 import { ProjectCard } from "./ProjectCard";
+import { ProjectStack } from "./ProjectStack";
 import styles from "./Works.module.css";
 
 export default async function Works() {
@@ -39,12 +40,15 @@ export default async function Works() {
         </div>
       </div>
 
-      {/* Tablet / mobile: flat list in original project order */}
+      {/* Tablet: flat list in original project order */}
       <div className={styles.responsiveGrid}>
         {projects.map((project) => (
           <ProjectCard key={project.slug} project={project} />
         ))}
       </div>
+
+      {/* Mobile: swipeable stack */}
+      <ProjectStack projects={projects} />
     </section>
   );
 }

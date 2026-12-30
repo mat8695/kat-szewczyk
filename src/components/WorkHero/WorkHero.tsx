@@ -3,8 +3,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Arrow from "@/components/Arrow";
 import Button from "@/components/Button";
 import LanguageSwitch, { type Language } from "@/components/LanguageSwitch/LanguageSwitch";
+import PlusIcon from "@/components/PlusIcon/PlusIcon";
+import ScrollArea from "@/components/ScrollArea/ScrollArea";
+import { TransitionLink } from "@/components/Transition/TransitionLink";
 import { SHARP_EASE } from "@/lib/easing";
 import { urlFor, hasImageAsset } from "@/sanity/lib/image";
 import type { SanityProject, SanityImageRef } from "@/components/Works/types";
@@ -12,12 +16,12 @@ import styles from "./WorkHero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Figma's small (resting) hero-image box on desktop — the scroll tween
-// grows it from here up to a large state, capped by both the hero's own
-// 80px side margins (matches --hero-side-padding in the CSS) and the
-// image's own aspect ratio, so it never overflows the pinned stage
-// vertically even for portrait/square sources.
-const SMALL_IMAGE_WIDTH = 474;
+// Resting desktop layout: project info on the left, cover image on the
+// right, centered as one block. Sizes shrink on narrower viewports.
+const INFO_WIDTH = 350;
+const INFO_GAP = 134;
+const SMALL_IMAGE_WIDTH = 388;
+const INFO_HEIGHT = 484;
 const HORIZONTAL_MARGIN = 80;
 // The hero image expands only until its height reaches this fraction of
 // the available (nav-adjusted) viewport height — not the full height.
@@ -42,8 +46,8 @@ export default function WorkHero({ project }: WorkHeroProps) {
   const galleryViewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const imageWrapperRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const actionsRowRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+  const infoRef = useRef<HTMLDivElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
 
   const [isMobile, setIsMobile] = useState(false);
@@ -73,10 +77,8 @@ export default function WorkHero({ project }: WorkHeroProps) {
 
   // Desktop-only: one continuous GSAP-pinned sequence.
   //
-  // Stage A — the hero image expands in place (width tweened; height
-  // follows automatically via its aspect-ratio style) while the track
-  // recenters it, and the headline/button fade out as the image grows
-  // large enough to cover them.
+  // Stage A — the hero image resizes and moves from its resting place on
+  // the right to the center, while the info column and back arrow fade.
   //
   // Stage B1 — image 2 (the first gallery item) slides in from off-screen
   // right toward its natural, already-24px-gapped flex position, while
@@ -95,8 +97,7 @@ export default function WorkHero({ project }: WorkHeroProps) {
     const viewport = galleryViewportRef.current;
     const track = trackRef.current;
     const wrapper = imageWrapperRef.current;
-    const headlineEl = headlineRef.current;
-    const actionsRow = actionsRowRef.current;
+    const fadeTargets = [infoRef.current, backRef.current];
     if (!hero || !pinStage || !viewport || !track || !wrapper || !heroAspectRatio) return;
 
     let tl: gsap.core.Timeline | null = null;
@@ -119,16 +120,28 @@ export default function WorkHero({ project }: WorkHeroProps) {
       const targetHeight = availableHeight * HERO_HEIGHT_RATIO;
       const largeWidth = Math.min(viewportWidth, targetHeight * heroAspectRatio);
       const largeHeight = largeWidth / heroAspectRatio;
-      const initialOffset = Math.max(0, (viewportWidth - SMALL_IMAGE_WIDTH) / 2);
+
+      const infoWidth = Math.min(INFO_WIDTH, viewportWidth * 0.4);
+      const infoGap = Math.min(INFO_GAP, viewportWidth * 0.1);
+      const maxHeight = availableHeight * 0.85;
+      const smallWidth = Math.min(
+        SMALL_IMAGE_WIDTH,
+        viewportWidth - infoWidth - infoGap,
+        maxHeight * heroAspectRatio
+      );
+      const infoOffset = Math.max(0, (viewportWidth - infoWidth - infoGap - smallWidth) / 2);
+      const initialOffset = infoOffset + infoWidth + infoGap;
       // Center the LARGE image too (not just flush it left) — matters for
       // portrait/narrow images whose largeWidth is less than the full
       // viewport width.
       const finalCenterOffset = Math.max(0, (viewportWidth - largeWidth) / 2);
 
-      // Read by .descriptionAnchor's `left` (CSS) so it stays positioned
-      // just right of the image's actual (centered) edge instead of
-      // assuming the image sits flush against the side padding.
-      pinStage.style.setProperty("--gallery-initial-offset", `${initialOffset}px`);
+      // Read by .info in the CSS. Portrait covers set its height, so both
+      // columns share their top and bottom edge.
+      const infoHeight = Math.max(smallWidth / heroAspectRatio, Math.min(INFO_HEIGHT, maxHeight));
+      pinStage.style.setProperty("--info-offset", `${infoOffset}px`);
+      pinStage.style.setProperty("--info-width", `${infoWidth}px`);
+      pinStage.style.setProperty("--info-height", `${infoHeight}px`);
 
       // Every gallery item shares the hero's own final height (custom
       // property); width follows automatically from each image's own
@@ -181,10 +194,10 @@ export default function WorkHero({ project }: WorkHeroProps) {
         : 0;
       const totalDistance = stageADistance + stageB1Distance + stageB2Distance;
 
-      gsap.set(wrapper, { width: SMALL_IMAGE_WIDTH });
+      gsap.set(wrapper, { width: smallWidth });
       gsap.set(track, { x: initialOffset });
       if (galleryItemEls.length) gsap.set(galleryItemEls, { x: entryOffset });
-      gsap.set([headlineEl, actionsRow].filter(Boolean) as HTMLElement[], { opacity: 1 });
+      gsap.set(fadeTargets, { autoAlpha: 1 });
 
       tl = gsap.timeline({
         scrollTrigger: {
@@ -201,18 +214,8 @@ export default function WorkHero({ project }: WorkHeroProps) {
       tl.to(wrapper, { width: largeWidth, duration: stageADistance, ease: "none" }, 0);
       tl.to(track, { x: finalCenterOffset, duration: stageADistance, ease: "none" }, 0);
 
-      // Fade the headline/button during the last part of Stage A, as the
-      // image grows large enough to visually cover them. .metaRow
-      // (title/year) is intentionally NOT included here — it stays
-      // visible throughout, see .metaRow's z-index in the CSS.
-      const fadeTargets = [headlineEl, actionsRow].filter(Boolean) as HTMLElement[];
-      if (fadeTargets.length) {
-        tl.to(
-          fadeTargets,
-          { opacity: 0, duration: stageADistance * 0.3, ease: "none" },
-          stageADistance * 0.7
-        );
-      }
+      // Gone before the image, on its way to the center, reaches the text.
+      tl.to(fadeTargets, { autoAlpha: 0, duration: stageADistance * 0.35, ease: "none" }, 0);
 
       // Stage B1: all gallery images slide in from off-screen to their
       // natural (24px-gapped) flex positions together; the track — and so
@@ -265,26 +268,20 @@ export default function WorkHero({ project }: WorkHeroProps) {
     };
   }, [isMobile, heroAspectRatio, gallery.length, loadTick]);
 
-  // Read-more/less reveal — unchanged mechanism. The description lives
-  // in its own absolutely-positioned anchor (see CSS), not inside the
-  // gallery track, so opening/closing it never changes any container's
-  // size and can't affect the ScrollTrigger geometry built above.
+  // Mobile read-more/less reveal. Desktop opens its text through CSS.
   useEffect(() => {
     const desc = descriptionRef.current;
     if (!desc) return;
-
-    const axis = isMobile ? "y" : "x";
-    const closedOffset = isMobile ? 12 : -16;
 
     let tween: gsap.core.Tween;
 
     if (isExpanded) {
       gsap.set(desc, { pointerEvents: "auto" });
-      tween = gsap.to(desc, { opacity: 1, [axis]: 0, duration: 0.5, ease: SHARP_EASE });
+      tween = gsap.to(desc, { opacity: 1, y: 0, duration: 0.5, ease: SHARP_EASE });
     } else {
       tween = gsap.to(desc, {
         opacity: 0,
-        [axis]: closedOffset,
+        y: 12,
         duration: 0.4,
         ease: SHARP_EASE,
         onComplete() {
@@ -308,6 +305,8 @@ export default function WorkHero({ project }: WorkHeroProps) {
     ? urlFor(project.coverImage).width(900).url()
     : null;
   const heroDims = project.coverImage?.metadata?.dimensions;
+
+  const hasText = Boolean(project.keywords || project.descriptionEN || project.descriptionPL);
 
   const readMoreButton = (
     <Button
@@ -382,16 +381,50 @@ export default function WorkHero({ project }: WorkHeroProps) {
   return (
     <section className={styles.hero} ref={heroRef} key="desktop">
       <div className={styles.pinStage} ref={pinStageRef}>
-        <div className={styles.metaBlock}>
-          <div className={styles.metaRow}>
-            <span>{project.title}</span>
-            {project.year && <span>{project.year}</span>}
+        <div className={styles.back} ref={backRef}>
+          <TransitionLink href="/works" ariaLabel="Back to works">
+            <Arrow size={48} interactive={false} className={styles.backArrow} />
+          </TransitionLink>
+        </div>
+
+        <div className={styles.info} ref={infoRef}>
+          <div className={styles.infoInner}>
+            <div className={styles.infoHeader}>
+              <div>
+                <h1 className={styles.title}>{project.title}</h1>
+                {project.year && <p className={styles.year}>{project.year}</p>}
+              </div>
+              {hasText && (
+                <button
+                  type="button"
+                  className={styles.toggle}
+                  onClick={() => setIsExpanded((v) => !v)}
+                  aria-expanded={isExpanded}
+                  aria-controls={descriptionId}
+                  aria-label={isExpanded ? "Hide description" : "Show description"}
+                >
+                  <PlusIcon open={isExpanded} />
+                </button>
+              )}
+            </div>
+
+            <div
+              id={descriptionId}
+              className={styles.description}
+              data-open={isExpanded}
+              inert={!isExpanded}
+            >
+              <LanguageSwitch
+                language={language}
+                onChange={setLanguage}
+                className={styles.languageSwitch}
+              />
+              <ScrollArea side="left" resetKey={language}>
+                {project.keywords && <p className={styles.keywords}>{project.keywords}</p>}
+                {description && <p className={styles.descriptionText}>{description}</p>}
+              </ScrollArea>
+            </div>
           </div>
-          {headline && (
-            <h1 className={styles.headline} ref={headlineRef}>
-              {headline}
-            </h1>
-          )}
         </div>
 
         <div className={styles.galleryViewport} ref={galleryViewportRef}>
@@ -428,21 +461,6 @@ export default function WorkHero({ project }: WorkHeroProps) {
           </div>
         </div>
 
-        <div className={styles.descriptionAnchor}>
-          <div
-            id={descriptionId}
-            ref={descriptionRef}
-            className={styles.description}
-            aria-hidden={!isExpanded}
-          >
-            <LanguageSwitch language={language} onChange={setLanguage} />
-            {description && <p className={styles.descriptionText}>{description}</p>}
-          </div>
-        </div>
-
-        <div className={styles.actionsRow} ref={actionsRowRef}>
-          {readMoreButton}
-        </div>
       </div>
     </section>
   );

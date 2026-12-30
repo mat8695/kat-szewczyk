@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Arrow from "@/components/Arrow";
 import LanguageSwitch, { type Language } from "@/components/LanguageSwitch/LanguageSwitch";
+import ScrollArea from "@/components/ScrollArea/ScrollArea";
 import { SHARP_EASE } from "@/lib/easing";
 import type { SanityTestimonial } from "@/components/Testimonials/types";
 import styles from "./Testimonials2.module.css";
@@ -21,7 +22,7 @@ export default function Testimonials2Client({ testimonials }: Testimonials2Clien
 
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const quoteRef = useRef<HTMLQuoteElement>(null);
+  const quoteRef = useRef<HTMLDivElement>(null);
   const authorRef = useRef<HTMLParagraphElement>(null);
   const isFirstRun = useRef(true);
 
@@ -107,44 +108,41 @@ export default function Testimonials2Client({ testimonials }: Testimonials2Clien
   return (
     <section className={styles.section} aria-label="Testimonials" ref={sectionRef}>
       <div className={styles.card} ref={cardRef}>
-        <div className={styles.upper}>
-          <div className={styles.headerRow}>
-            <h2 className={styles.title}>Love Notes</h2>
-            <LanguageSwitch
-              language={language}
-              onChange={setLanguage}
-              className={styles.languageSwitch}
-            />
-          </div>
-
-          <blockquote className={styles.quote} ref={quoteRef}>
-            <p>{quote}</p>
-          </blockquote>
+        <div className={styles.headerRow}>
+          <h2 className={styles.title}>Love Notes</h2>
+          <LanguageSwitch
+            language={language}
+            onChange={setLanguage}
+            className={styles.languageSwitch}
+          />
         </div>
+
+        <div className={styles.quoteCell} ref={quoteRef}>
+          <ScrollArea className={styles.quoteArea} resetKey={quote}>
+            <blockquote className={styles.quote}>
+              <p>{quote}</p>
+            </blockquote>
+          </ScrollArea>
+        </div>
+
+        <p className={styles.author} ref={authorRef}>
+          {author}
+        </p>
 
         <div className={styles.divider} aria-hidden="true" />
 
-        <div className={styles.lower}>
-          <div className={styles.lowerTop}>
-            <Arrow
-              size={58}
-              onClick={goPrev}
-              ariaLabel="Previous testimonial"
-              className={styles.arrowPrev}
-            />
-          </div>
-          <div className={styles.lowerBottom}>
-            <p className={styles.author} ref={authorRef}>
-              {author}
-            </p>
-            <Arrow
-              size={58}
-              onClick={goNext}
-              ariaLabel="Next testimonial"
-              className={styles.arrowNext}
-            />
-          </div>
-        </div>
+        <Arrow
+          size={58}
+          onClick={goPrev}
+          ariaLabel="Previous testimonial"
+          className={styles.arrowPrev}
+        />
+        <Arrow
+          size={58}
+          onClick={goNext}
+          ariaLabel="Next testimonial"
+          className={styles.arrowNext}
+        />
       </div>
     </section>
   );

@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BriefPage() {
-  // Questions come from the Pre-Brief Questions singleton in Studio, in the
+  // Questions come from the Brief singleton in Studio, in the
   // order they're arranged there — adding, reordering or removing one needs
   // no code change.
   const questions = await getPreBriefQuestions();
@@ -19,7 +19,7 @@ export default async function BriefPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <div className={styles.headerText}>
-          <h1 className={styles.title}>Pre-Brief notes</h1>
+          <h1 className={styles.title}>Brief</h1>
           <p className={styles.intro}>Here&apos;s some questions</p>
         </div>
         <HeartLogo width={26} className={styles.heart} />

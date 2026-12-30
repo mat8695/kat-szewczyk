@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { SHARP_EASE } from "@/lib/easing";
 import Arrow from "@/components/Arrow";
+import PlusIcon from "@/components/PlusIcon/PlusIcon";
 import HeartLogo from "@/components/HeartLogo/HeartLogo";
 import styles from "./AboutOverlay.module.css";
 
@@ -83,6 +84,29 @@ export default function AboutOverlay({ isOpen, onClose }: AboutOverlayProps) {
           </p>
           <p>
             Travel is an inseparable part of my life — the attentive observation of everyday life across different cultures and religions is a constant source of inspiration for me, shaping both my design solutions and my broader approach to life.
+          </p>
+        </div>
+      </div>
+
+      {/* Mobile has its own layout and a shorter text. */}
+      <div className={styles.mobile}>
+        <div className={styles.mobileHeader}>
+          <h2 className={styles.mobileTitle}>about me</h2>
+          <button
+            type="button"
+            className={styles.mobileClose}
+            onClick={onClose}
+            aria-label="Close about panel"
+          >
+            <PlusIcon size={33} open />
+          </button>
+        </div>
+        <div className={styles.mobileText}>
+          <p>
+            I’m a designer with a special love for visual communication and turning chaos into clarity. My favourite design skill is reading between the lines, finding the essence and translating emotions into visuals.
+          </p>
+          <p>
+            I studied Product Design at the Strzemiński Academy of Art in Łódź (Poland) and Communication Design at the School of Design, University of Leeds (UK). I took my first professional steps as a designer in England. After returning to Poland, I joined the team at Fajne Chłopaki studio in Łódź. Since 2019, I’ve been working as an independent designer, guiding projects from initial concept to final delivery.
           </p>
         </div>
       </div>

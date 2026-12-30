@@ -1,174 +1,143 @@
 .section {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 100vh;
-  box-sizing: border-box;
-  padding: 160px 80px 80px;
+  padding: 160px 80px;
   background-color: #1e1e1e;
 }
 
-/* Three explicit rows — heading / toggle / body — so the columns can opt
-   into them as a subgrid below. row-gap stays 0 because the spacing inside
-   a column is handled by its own margins, not the shared grid. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
-  column-gap: 80px;
-  row-gap: 0;
+.accordion {
   width: 100%;
-}
-
-.column {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-
-/* The headings are different lengths, so at narrower widths one of them
-   wraps to two lines before the other does — which pushed that column's
-   SEE MORE/arrow down and left the two columns visibly out of step.
-   Sharing the parent's row tracks means the heading row is as tall as the
-   TALLER heading in both columns, so the arrows and the revealed text stay
-   on the same line no matter which heading wraps first. */
-@supports (grid-template-rows: subgrid) {
-  .column {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 3;
-    justify-items: start;
-    align-content: start;
-  }
-}
-
-/* Same h1 face/scale as the other section headings across the site
-   (WorkHero .headline, WorksList .heading). pre-line so an editor can press
-   Enter in the CMS title to control where the heading breaks, matching
-   hoverDescription/quote elsewhere. */
-.heading {
-  margin: 0;
-  font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
-  font-size: 48px;
-  font-weight: 400;
-  line-height: normal;
+  max-width: 1024px;
+  border-bottom: 1px solid #f7a9c5;
   color: #f7a9c5;
-  white-space: pre-line;
-  word-break: break-word;
 }
 
-/* The whole label+arrow block is the toggle, so the hover/click target is
-   bigger than the 46px circle itself. */
+.row {
+  border-top: 1px solid #f7a9c5;
+}
+
 .toggle {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 24px;
-  padding: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 85px;
+  padding: 0 20px 0 2px;
   border: none;
   background: none;
+  font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: left;
+  color: inherit;
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
 }
 
-.toggleLabel {
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  line-height: normal;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #f7a9c5;
+.toggle svg {
+  width: 35px;
+  height: 35px;
 }
 
-/* Arrow.tsx's rest state is a dark circle for light backgrounds; on this
-   dark section it reads as a pink outline instead, filling pink with a dark
-   glyph once the column is open. */
-.arrow {
-  --arrow-border: #f7a9c5;
-  --arrow-fill: #f7a9c5;
-  --arrow-hover-color: #1e1e1e;
-}
-
-/* Collapsed resting state — GSAP animates height/opacity from here
-   (see ServicesSection2Client.tsx). The inner wrapper carries the spacing
-   so no margin escapes this clipped box and offsets the collapsed state. */
-.body {
-  height: 0;
+/* 0fr -> 1fr animates to the content's own height. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  overflow: hidden;
-  width: 100%;
-  max-width: 460px;
+  transition: grid-template-rows 0.45s ease, opacity 0.3s ease;
 }
 
-.bodyInner {
+.panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.panelClip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panelInner {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
-  padding-top: 24px;
+  padding: 24px 2px 40px;
 }
 
-.languageSwitch {
-  flex-shrink: 0;
-}
-
-/* Wrapper around the CMS description's paragraphs. The gap reproduces the
-   blank line the old single-block `white-space: pre-line` rendering drew
-   between paragraphs: 1.5em resolves against this element's own 14px
-   font-size, giving the same 21px as one empty line box. */
 .description {
   display: flex;
   flex-direction: column;
-  /* .bodyInner is align-items: flex-start, so without this the wrapper would
-     shrink-to-fit and change where the text wraps. */
-  width: 100%;
   gap: 1.5em;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
+  max-width: 560px;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  color: #f7a9c5;
 }
 
-.paragraph {
-  margin: 0;
-  /* Single newlines inside a CMS paragraph still render as line breaks;
-     blank lines are already split into separate .paragraph blocks. */
+.description p {
   white-space: pre-line;
-  word-break: break-word;
-  /* Even out the ragged right edge so no line is left noticeably short.
-     Must stay after `white-space`: that shorthand also resets
-     text-wrap-mode, so declaring balance first would lose it. */
-  text-wrap: balance;
+}
+
+/* Two columns, filled top to bottom. */
+.exhibitions {
+  width: 100%;
+  columns: 2;
+  column-gap: 24px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  list-style: none;
+}
+
+.exhibitions li {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  padding-bottom: 52px;
+  break-inside: avoid;
+}
+
+.exhibitions p {
+  white-space: pre-line;
+}
+
+.exhibitions .place {
+  margin-top: 1.25em;
 }
 
 @media (max-width: 810px) {
   .section {
     min-height: 0;
-    padding: 80px 24px;
+    padding: 156px 24px 190px;
   }
 
-  /* Stacked, so there are no side-by-side columns left to keep in step —
-     back to plain flow with a real gap between the two blocks. */
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 48px;
+  .toggle {
+    min-height: 66px;
+    padding-right: 8px;
+    font-size: 30px;
   }
 
-  .column {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+  .toggle svg {
+    width: 28px;
+    height: 28px;
   }
 
-  .heading {
-    font-size: 38px;
+  .exhibitions {
+    columns: 1;
+    font-size: 12px;
   }
 
-  .body {
-    max-width: none;
+  .exhibitions li {
+    grid-template-columns: 97px minmax(0, 1fr);
+    padding-bottom: 28px;
+  }
+
+  .exhibitions li:last-child {
+    padding-bottom: 0;
   }
 }

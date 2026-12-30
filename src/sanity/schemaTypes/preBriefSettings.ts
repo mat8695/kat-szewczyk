@@ -5,21 +5,21 @@ import { defineField, defineType } from "sanity";
 // so editors can just drag questions in Studio to reorder the form.
 export const preBriefSettingsType = defineType({
   name: "preBriefSettings",
-  title: "Pre-Brief Questions",
+  title: "Brief",
   type: "document",
   fields: [
     defineField({
       name: "questions",
       title: "Questions",
       description:
-        "Drag to reorder — this order determines the field order on the /pre-brief form.",
+        "Drag to reorder — this order determines the field order on the /brief form.",
       type: "array",
       of: [{ type: "preBriefQuestion" }],
     }),
   ],
   preview: {
     prepare() {
-      return { title: "Pre-Brief Questions" };
+      return { title: "Brief" };
     },
   },
 });

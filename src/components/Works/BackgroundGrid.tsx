@@ -54,9 +54,10 @@ export function BackgroundGrid() {
     const section = svg.closest("section") ?? svg.parentElement;
     if (!section) return;
 
-    const ctx = gsap.context(() => {
-      const cards = section.querySelectorAll("[data-works-card]");
+    const cards = section.querySelectorAll("[data-works-card]");
+    if (!cards.length) return;
 
+    const ctx = gsap.context(() => {
       gsap.fromTo(
         cards,
         {

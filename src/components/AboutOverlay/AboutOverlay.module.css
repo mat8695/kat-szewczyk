@@ -1,4 +1,6 @@
 .overlay {
+  --selection-bg: #1e1e1e;
+  --selection-color: #ffcce0;
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -13,7 +15,7 @@
 
   display: flex;
   align-items: center;
-  gap: 220px;
+  gap: 4px;
 
   overflow: hidden;
 
@@ -46,13 +48,17 @@
   min-width: 0;
   min-height: 0;
   max-height: 100%;
-  padding-top: 33.333vh;
+  /* The scrolling frame ends 4px from the arrow; the right padding (old
+     220px gap - 4px + 15px scrollbar) keeps the text at its width. */
+  padding: 33.333vh 231px 0 0;
 
   overflow-y: auto;
-  overscroll-behavior: contain
-
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
 }
 
 .text {
@@ -137,6 +143,7 @@
     min-width: 0;
     min-height: 0;
     max-height: none;
+    padding-right: 0;
 
     overflow-y: auto;
     overflow-x: hidden;
@@ -152,14 +159,62 @@
   }
 }
 
+.mobile {
+  display: none;
+}
+
 /* ── Mobile: ≤810px ───────────────────────────────── */
 
 @media (max-width: 810px) {
-  .text p {
-    font-size: 20px;
+  .overlay {
+    height: 100dvh;
+    padding: 0;
   }
 
-  .text p + p {
-    margin-top: 0.75em;
+  .arrowRow,
+  .scrollArea {
+    display: none;
+  }
+
+  .mobile {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 44px 28px 48px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: #1e1e1e;
+  }
+
+  .mobileHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 72px;
+  }
+
+  .mobileTitle {
+    font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
+    font-size: 38px;
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  .mobileClose {
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .mobileText p {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .mobileText p + p {
+    margin-top: 1.35em;
   }
 }

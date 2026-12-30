@@ -15,6 +15,9 @@
    scale, which is compositor-only, so the collapsed state is this same
    box visually scaled down rather than an actually-smaller box. */
 .card {
+  --selection-bg: #1e1e1e;
+  --selection-color: #ffcce0;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -25,6 +28,26 @@
   background-color: #ffcce0;
   color: #1e1e1e;
   font-family: 'Booton', Arial, Helvetica, sans-serif;
+}
+
+/* Same size and strength as in the hero. */
+.heart {
+  position: absolute;
+  top: 51%;
+  left: 74%;
+  width: min(36vw, 55vh, 650px);
+  /* GridAnimation overrides this with the file's own ratio. */
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* No room for it beside the form. */
+@media (max-width: 1099px) {
+  .heart {
+    display: none;
+  }
 }
 
 /* ── Top row: nav columns + email ─────────────────────────────────── */
@@ -100,23 +123,58 @@ button.link {
   gap: 8px;
 }
 
-.leadForm {
-  display: flex;
-  align-items: flex-end;
-  gap: 24px;
+.formStatus {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: normal;
+  color: #1e1e1e;
 }
 
-.fieldGroup {
+/* ── Contact form ──────────────────────────────────────────────────── */
+
+@media (min-width: 811px) {
+  /* Fixed label width so links line up across both columns. */
+  .label {
+    flex-shrink: 0;
+    width: 68px;
+  }
+
+  .footerBottom {
+    gap: clamp(32px, 11vh, 84px);
+  }
+}
+
+/* Column sizes match .column + .columns gap, so the fields start on the
+   same line as "Find me:". */
+.contactForm {
+  display: grid;
+  grid-template-columns: 229px 316px;
+  column-gap: 10px;
+  align-items: start;
+}
+
+.contactHeading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 24px;
+  text-transform: uppercase;
+  color: #1e1e1e;
+}
+
+.contactFields {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  /* Puts the e-mail text level with the heading's second line. */
+  padding-top: 18px;
 }
 
-.input {
-  width: 179px;
+.contactInput {
+  display: block;
+  width: 100%;
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 0;
   border: none;
   border-bottom: 1px solid #1e1e1e;
   border-radius: 0;
@@ -131,39 +189,50 @@ button.link {
   appearance: none;
 }
 
-.input::placeholder {
+.contactInput::placeholder {
   color: #1e1e1e;
   opacity: 1;
 }
 
-/* Arrow.tsx points down by default; -90deg matches the "forward" rotation
-   already used for arrowNext elsewhere (Testimonials). */
-.submitArrow {
-  transform: rotate(-90deg);
+.contactInput:focus-visible {
+  box-shadow: 0 1px 0 #1e1e1e;
+}
+
+/* Reserved space above the message line: longer text grows up into it
+   without moving the rest of the form. */
+.messageSlot {
+  display: flex;
+  align-items: flex-end;
+  height: 137px;
+}
+
+.message {
+  max-height: 117px;
+  resize: none;
+  overflow-y: auto;
+}
+
+.sendRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* Button reserves room for its hover shape; centring it here keeps the
+   resting outline flush with the fields. */
+.sendSlot {
+  display: flex;
   flex-shrink: 0;
+  justify-content: center;
+  width: 102px;
 }
 
-/* Two Arrow instances (54px desktop / 58px mobile, per Figma) toggled by
-   display — Arrow's size is a fixed inline style, not responsive on its
-   own, so this mirrors the same per-breakpoint-instance pattern already
-   used for the carousel arrows in Testimonials. */
-.submitArrowMobile {
-  display: none;
-}
-
-.formStatus {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: normal;
-  color: #1e1e1e;
-}
-
-/* Duplicate of .email, shown only on mobile between the form and the
-   bottom row — see @media block below. Hidden on desktop, where the
-   original .email inside .topRow (top-right) is the one that's visible. */
-.emailMobileOnly {
-  display: none;
+.sendButton {
+  --button-color: #1e1e1e;
+  --button-fill: #1e1e1e;
+  --button-hover-color: #ffcce0;
+  min-width: 102px;
 }
 
 /* ── Bottom row ────────────────────────────────────────────────────── */
@@ -182,23 +251,46 @@ button.link {
 /* ── Responsive ────────────────────────────────────────────────────── */
 
 @media (max-width: 810px) {
-
+  /* Form first, then the links, then the e-mail. Taller than one screen,
+     so the height follows the content. */
   .footer {
-    height: 100dvh;
+    height: auto;
   }
 
   .card {
-    padding: 40px 24px 16px;
-    width: 100%;
-    height: 100%;
-    gap: 0;
+    height: auto;
+    padding: 40px 24px 48px;
+    justify-content: flex-start;
+    gap: 88px;
+  }
+
+  .footerBottom {
+    order: 1;
   }
 
   .topRow {
+    order: 2;
     flex-direction: column;
-    align-items: flex-start;
-    height: 100%;
-    gap: 32px;
+    gap: 80px;
+  }
+
+  .bottomRow {
+    display: none;
+  }
+
+  .contactForm {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 42px;
+  }
+
+  .contactFields {
+    padding-top: 0;
+  }
+
+  /* Send sits at the right edge, any status message to its left. */
+  .sendRow {
+    flex-direction: row-reverse;
+    margin-top: 16px;
   }
 
   .columns {
@@ -206,59 +298,23 @@ button.link {
     gap: 32px;
   }
 
-  /* Explore/Socials nad linkami */
-
   .column {
     flex-direction: column;
-    align-items: flex-start;
     gap: 12px;
     width: auto;
   }
 
   .linkList {
-    gap: 12px;
     width: auto;
   }
 
-  /* Zepchnij mail na dół */
-
   .email {
-    /* Relocated below the lead form on mobile — see .emailMobileOnly,
-       which reuses this same typography further down in DOM order. */
-    display: none;
+    text-align: left;
+    font-size: 18px;
   }
 
   a.link,
   button.link {
     font-size: 30px;
-  }
-
-  /* Form moves above the email/bottom-row info block on mobile, per
-     Figma — the group's own gap shrinks from 48px (desktop) to Figma's
-     24px, and the form gets its own 48px vertical breathing room. */
-  .footerBottom {
-    gap: 24px;
-  }
-
-  .leadForm {
-    width: 100%;
-    justify-content: space-between;
-    padding: 48px 0;
-  }
-
-  .submitArrowDesktop {
-    display: none;
-  }
-
-  .submitArrowMobile {
-    display: inline-flex;
-  }
-
-  .emailMobileOnly {
-    display: block;
-    margin-top: 0;
-    text-align: left;
-    font-size: 18px;
-    padding-bottom: 24px;
   }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import AboutOverlay from "@/components/AboutOverlay/AboutOverlay";
 import Button from "@/components/Button";
 import Navigation from "@/components/Navigation/Navigation";
 import GridAnimation from "@/components/GridAnimation/GridAnimation";
@@ -10,23 +11,18 @@ import styles from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface HeroProps {
-  onOpenAbout?: () => void;
-}
-
 const HEART_ANIMATION_SRC = "/animations/kat%20anim.json";
 
 const TAGLINE = (
   <>
-    I'm a designer with a special love{" "}
-    <br />
-    for visual communication and{" "}
-    <br />
-    turning chaos into clarity.
+    I was looking for peace, <br />
+    but I’ve realized that <br />
+    moodswing are all I can get
   </>
 );
 
-export default function Hero({ onOpenAbout }: HeroProps) {
+export default function Hero() {
+  const [showAbout, setShowAbout] = useState(false);
   const heartWrapRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -35,8 +31,8 @@ export default function Hero({ onOpenAbout }: HeroProps) {
   // one JSX tree per breakpoint. Mobile and desktop stay genuinely
   // different structures — mobile keeps only the heart in a sticky,
   // scroll-scrubbed stage; the headline/buttons live in normal document
-  // flow and just play a one-time entrance on load. Desktop is the
-  // original static, centered layout.
+  // flow and just play a one-time entrance on load. Desktop is a static,
+  // centered layout with a single button.
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -115,9 +111,11 @@ export default function Hero({ onOpenAbout }: HeroProps) {
           <h1 className={styles.tagline}>{TAGLINE}</h1>
           <div className={styles.mobileActions}>
             <Button href="/works">works</Button>
-            <Button onClick={onOpenAbout}>about me</Button>
+            <Button onClick={() => setShowAbout(true)}>about me</Button>
           </div>
         </div>
+
+        <AboutOverlay isOpen={showAbout} onClose={() => setShowAbout(false)} />
       </section>
     );
   }
@@ -127,21 +125,18 @@ export default function Hero({ onOpenAbout }: HeroProps) {
       <Navigation />
       <div className={styles.navSpacer} aria-hidden="true" />
 
-      <div className={styles.taglineWrap}>
+      <div className={styles.heart}>
         <GridAnimation
           src={HEART_ANIMATION_SRC}
           wrapperRef={heartWrapRef}
           className={styles.heartAnimation}
         />
-        <h1 className={styles.tagline}>{TAGLINE}</h1>
       </div>
 
-      <div className={styles.bottomBar}>
-        <div className={styles.bottomBarLeft}>
-          <Button href="/works">works</Button>
-        </div>
-        <div className={styles.bottomBarRight}>
-          <Button onClick={onOpenAbout}>about me</Button>
+      <div className={styles.content}>
+        <h1 className={styles.tagline}>{TAGLINE}</h1>
+        <div className={styles.action}>
+          <Button href="/works">moods collection</Button>
         </div>
       </div>
     </section>

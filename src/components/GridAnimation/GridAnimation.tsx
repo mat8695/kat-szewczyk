@@ -56,6 +56,13 @@ export default function GridAnimation({
     let cancelled = false;
     let rafId = 0;
 
+    // Draw only while on screen: several of these can share one page.
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    if (canvasRef.current) observer.observe(canvasRef.current);
+
     (async () => {
       const res = await fetch(src);
       const data: GridAnimationData = await res.json();
@@ -107,7 +114,7 @@ export default function GridAnimation({
 
       const tick = (now: number) => {
         if (cancelled) return;
-        if (now - last >= interval) {
+        if (visible && now - last >= interval) {
           last = now;
           drawFrame(frameIndex);
           frameIndex = (frameIndex + 1) % frameCount;
@@ -119,6 +126,7 @@ export default function GridAnimation({
 
     return () => {
       cancelled = true;
+      observer.disconnect();
       cancelAnimationFrame(rafId);
     };
   }, [src, color, wrapperRef]);

@@ -21,7 +21,7 @@
    tween rather than two independently pinned sections). GSAP manages
    .pinStage's own position during the pin; position: relative here is
    only the resting-state base and the containing block for the
-   absolutely-positioned actionsRow/descriptionAnchor below. */
+   absolutely-positioned back arrow and info column below. */
 
 .pinStage {
   position: relative;
@@ -34,24 +34,114 @@
   overflow: hidden;
 }
 
-/* Plain layout wrapper only — no position/z-index of its own, so its two
-   children can each set their own stacking level independently (see
-   .metaRow and .headline below) instead of rising or falling together. */
-.metaBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  flex-shrink: 0;
+/* Back arrow and info column sit below .galleryViewport (z-index 2) and
+   fade out as soon as the gallery starts moving (see WorkHero.tsx). */
+.back {
+  position: absolute;
+  top: 80px;
+  left: var(--hero-side-padding);
+  z-index: 1;
 }
 
-/* z-index 3: ABOVE .galleryViewport (2) — title/year stay visible and
-   readable for the entire scroll sequence, even once the hero image has
-   grown large enough to otherwise sit on top of this screen area. Never
-   animated/faded (see WorkHero.tsx). */
+.back a {
+  display: block;
+}
+
+.backArrow {
+  --arrow-border: #f7a9c5;
+  transform: rotate(90deg);
+}
+
+/* Vertically centered in the same area as the images. */
+.info {
+  position: absolute;
+  top: var(--nav-height);
+  bottom: 0;
+  left: calc(var(--hero-side-padding) + var(--info-offset, 0px));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: var(--info-width, 350px);
+  color: #f7a9c5;
+  font-weight: 500;
+}
+
+.infoInner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--info-height, 484px);
+}
+
+.infoHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 28px;
+  text-transform: uppercase;
+  word-break: break-word;
+}
+
+.year {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.toggle {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.description {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 40px;
+  min-height: 0;
+  padding-top: 48px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.description[data-open='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+.languageSwitch {
+  --language-color: #f7a9c5;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+.keywords {
+  margin-bottom: 1.25em;
+  font-size: 16px;
+  line-height: normal;
+}
+
+.descriptionText {
+  font-size: 16px;
+  line-height: normal;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Mobile title/year row. */
 .metaRow {
-  position: relative;
-  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,29 +153,9 @@
   color: #ffcce0;
 }
 
-/* z-index 1: BELOW .galleryViewport (2) — the expanding hero image is
-   meant to visually grow over the headline, and it fades out via GSAP
-   as that happens (see WorkHero.tsx). */
-.headline {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  max-width: 700px;
-  font-family: 'Reckless Standard M-TRIAL', Georgia, serif;
-  font-size: 48px;
-  font-weight: 400;
-  line-height: normal;
-  color: #ffcce0;
-  word-break: break-word;
-  /* Respects intentional line breaks typed into hoverDescription in the
-     CMS (default white-space collapses them into a plain space). */
-  white-space: pre-line;
-}
-
 /* Covers the pinStage below the fixed Navigation bar and inset by
-   --hero-side-padding on both sides (not just the row below metaBlock)
-   and sits above it in stacking order — that's what lets the expanding
-   hero image visually grow over the headline/button as requested.
+   --hero-side-padding on both sides
+   and sits above it in stacking order.
    top: --nav-height (not 0) is what keeps every image vertically
    centered in the space you can actually see: Navigation is
    position: fixed and permanently covers the top of the viewport, so
@@ -104,9 +174,8 @@
    real page overflow — only content actually scrolled into view shows. */
 /* pointer-events: none — nothing inside the gallery (images, no click
    handlers of their own) needs to receive pointer events, and without
-   this its z-index (above .actionsRow/.descriptionAnchor's 1) silently
-   swallows clicks on the read-more button and anywhere else it visually
-   overlaps but has no actual image content. */
+   this its z-index silently swallows clicks on the info column and back
+   arrow underneath. */
 .galleryViewport {
   position: absolute;
   inset: var(--nav-height, 64px) var(--hero-side-padding, 80px) 0 var(--hero-side-padding, 80px);
@@ -126,7 +195,7 @@
 }
 
 /* Width is driven by GSAP (WorkHero.tsx), scrubbed to scroll progress —
-   474px (Figma's small state) up to a large state capped by both the
+   388px (the resting state) to a gallery state capped by both the
    viewport width (minus --hero-side-padding) and the available row
    height, whichever is smaller. Height is never tweened directly: the
    inline aspect-ratio style (set from the Sanity asset's real
@@ -135,7 +204,7 @@
 .imageWrapper {
   position: relative;
   flex-shrink: 0;
-  width: 474px;
+  width: 388px;
 }
 
 .image {
@@ -164,60 +233,6 @@
 .galleryItem .image {
   width: auto;
   height: 100%;
-}
-
-/* Anchored just right of the small/resting hero image's actual (centered)
-   edge — --gallery-initial-offset is set from WorkHero.tsx, the same
-   value used to center the image itself, so this tracks it exactly
-   rather than assuming the image sits flush against the side padding.
-   Intentionally NOT part of the gallery track, so opening it never
-   touches the track's own layout or the ScrollTrigger geometry above.
-   z-index 1 (below .galleryViewport's 2) so the expanding image can
-   cover it, matching .metaBlock/.actionsRow — it also fades out via
-   its own GSAP-driven opacity as the image grows over it. */
-.descriptionAnchor {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--hero-side-padding) + var(--gallery-initial-offset, 0px) + 474px + 24px);
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-
-/* Hidden at rest — CSS owns the resting state, GSAP animates the
-   open/close transition (same split as AboutOverlay's slide). */
-.description {
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  opacity: 0;
-  transform: translateX(-16px);
-  pointer-events: none;
-}
-
-.descriptionText {
-  margin: 0;
-  font-family: 'Booton', Arial, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: normal;
-  color: #ffcce0;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* Bottom-left. z-index 1 (below .galleryViewport's 2), matching
-   .metaBlock/.descriptionAnchor — the expanding hero image is meant to
-   visually grow over this, and it also fades out via GSAP as that
-   happens (see WorkHero.tsx), same as the headline. */
-.actionsRow {
-  position: absolute;
-  left: var(--hero-side-padding);
-  bottom: 40px;
-  z-index: 1;
 }
 
 /* ── Mobile: ≤810px ──────────────────────────────────────────────────

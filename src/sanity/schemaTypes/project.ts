@@ -39,8 +39,20 @@ export const projectType = defineType({
       rows: 2,
     }),
     defineField({
+      name: "category",
+      title: "Category",
+      description: "Type of work, e.g. visual identity. Shown under the title on the mobile homepage cards.",
+      type: "string",
+    }),
+    defineField({
       name: "year",
       title: "Year",
+      type: "string",
+    }),
+    defineField({
+      name: "keywords",
+      title: "Keywords",
+      description: "Optional line above the description on the project page, e.g. LOVING / JOYFUL / HEALTHY.",
       type: "string",
     }),
     defineField({

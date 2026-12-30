@@ -16,6 +16,11 @@ export const leadType = defineType({
       title: "Phone",
       type: "string",
     }),
+    defineField({
+      name: "message",
+      title: "Message",
+      type: "text",
+    }),
   ],
   preview: {
     select: { title: "email", subtitle: "phone" },
