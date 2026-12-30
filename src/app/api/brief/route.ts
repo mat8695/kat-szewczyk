@@ -66,12 +66,16 @@ export async function POST(request: Request) {
 
   try {
     await serverClient.create({
+      // The trailing dot makes Sanity generate "preBrief.<random>". IDs containing a
+      // dot need a token to read, so submissions stay out of the public dataset.
+      _id: "preBrief.",
       _type: "preBrief",
       name: name.trim(),
       email: email.trim(),
       submittedAt: new Date().toISOString(),
       answers: built.map((a) => ({ _type: "preBriefAnswer", ...a })),
-    });
+      // Studio can't edit array items that have no _key.
+    }, { autoGenerateArrayKeys: true });
   } catch (err) {
     console.error("Failed to create pre-brief submission:", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });

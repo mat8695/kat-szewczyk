@@ -21,6 +21,9 @@ export async function POST(request: Request) {
 
   try {
     await serverClient.create({
+      // The trailing dot makes Sanity generate "lead.<random>". IDs containing a
+      // dot need a token to read, so submissions stay out of the public dataset.
+      _id: "lead.",
       _type: "lead",
       email: email.trim(),
       ...(trimmedPhone ? { phone: trimmedPhone } : {}),
